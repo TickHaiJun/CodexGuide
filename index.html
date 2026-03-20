@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT Codex 高效实战经验库</title>
+  <style>
+    :root {
+      --bg0: #05070f;
+      --bg1: #0f172a;
+      --bg2: #1d2538;
+      --card: rgba(15, 23, 42, 0.8);
+      --line: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --soft: #94a3b8;
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(34, 211, 238, 0.18), transparent 35%),
+        radial-gradient(circle at 90% 12%, rgba(59, 130, 246, 0.16), transparent 34%),
+        radial-gradient(circle at 72% 92%, rgba(245, 158, 11, 0.12), transparent 40%),
+        linear-gradient(140deg, var(--bg0), var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 16px 18px 52px; }
+    .landing {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(2, 6, 23, 0.78), rgba(15, 23, 42, 0.7));
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .landing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 0%, rgba(103, 232, 249, 0.15), transparent 40%);
+      pointer-events: none;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none;
+      color: #dbeafe;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .hero {
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .eyebrow { font-size: 12px; color: #67e8f9; letter-spacing: 1.4px; font-weight: 700; text-transform: uppercase; }
+    h1 { margin-top: 8px; font-size: clamp(30px, 4.8vw, 54px); line-height: 1.12; max-width: 980px; }
+    .hero p { margin-top: 10px; color: var(--muted); line-height: 1.72; max-width: 980px; }
+    .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn {
+      text-decoration: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid var(--line);
+    }
+    .btn-main { background: linear-gradient(120deg, #22d3ee, #3b82f6); color: #03131a; font-weight: 700; border: none; }
+    .btn-ghost { color: #cbd5e1; background: rgba(15, 23, 42, 0.7); }
+    .stats { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat {
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.62);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 120px;
+    }
+    .stat b { display: block; font-size: 16px; }
+    .stat span { color: var(--soft); font-size: 12px; }
+    .control {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(2, 6, 23, 0.7);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search:focus { border-color: #22d3ee; box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag-btn {
+      --tag: #64748b;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--tag) 55%, transparent);
+      color: color-mix(in srgb, var(--tag) 80%, #fff);
+      background: color-mix(in srgb, var(--tag) 16%, #020617);
+      cursor: pointer;
+    }
+    .tag-btn.active {
+      color: #03131a;
+      border-color: transparent;
+      background: linear-gradient(120deg, color-mix(in srgb, var(--tag) 82%, #fff), #fff);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--tag) 45%, transparent);
+      font-weight: 700;
+    }
+    .note { margin-top: 10px; color: var(--soft); font-size: 12px; }
+    .section { margin: 24px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.3);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .section h2 { font-size: clamp(20px, 3vw, 28px); }
+    .section small { color: var(--soft); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 14px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 232px;
+    }
+    .card h3 { font-size: 17px; line-height: 1.34; }
+    .desc { color: var(--muted); font-size: 13px; line-height: 1.62; }
+    .meta { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      --tag: #64748b;
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--tag) 58%, transparent);
+      color: color-mix(in srgb, var(--tag) 85%, #fff);
+      background: color-mix(in srgb, var(--tag) 17%, #020617);
+    }
+    .cmd {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.56;
+      color: #c7f6ff;
+      background: rgba(2, 6, 23, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      border-radius: 10px;
+      padding: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .pro {
+      margin-top: auto;
+      border-top: 1px dashed rgba(245, 158, 11, 0.45);
+      padding-top: 8px;
+      color: #fcd9aa;
+      font-size: 12px;
+      line-height: 1.56;
+    }
+    .empty { display: none; text-align: center; margin-top: 16px; color: var(--soft); font-size: 13px; }
+    .footer {
+      margin-top: 30px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.16), transparent 36%),
+        radial-gradient(circle at 90% 100%, rgba(59, 130, 246, 0.14), transparent 44%),
+        linear-gradient(145deg, rgba(2, 6, 23, 0.88), rgba(15, 23, 42, 0.78));
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      overflow: hidden;
+      position: relative;
+    }
+    .footer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      border: 1px solid rgba(103, 232, 249, 0.13);
+      pointer-events: none;
+    }
+    .footer-brand h3 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .footer-brand p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-top: 6px; }
+    .foot-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .footer ul { list-style: none; }
+    .footer li { color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .social-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .social-link {
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.76);
+      color: #c7f6ff;
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .social-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.66);
+      box-shadow: 0 10px 20px rgba(34, 211, 238, 0.2);
+    }
+    .social-link svg { width: 20px; height: 20px; fill: currentColor; }
+    .foot-note {
+      grid-column: 1 / -1;
+      border-top: 1px dashed rgba(148, 163, 184, 0.32);
+      padding-top: 10px;
+      color: var(--soft);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .footer a.inline-link { color: #67e8f9; text-decoration: none; }
+    .footer a.inline-link:hover { text-decoration: underline; }
+    @media (max-width: 980px) { .footer { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .wrap { padding: 10px 12px 30px; } .card { min-height: 208px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="landing">
+      <div class="topbar">
+        <div class="brand">Codex Guide · 高效实战落地页</div>
+        <nav class="nav-links">
+          <a href="#core">核心命令</a>
+          <a href="#workflow">实战流程</a>
+          <a href="#advanced">高阶玩法</a>
+          <a href="https://github.com/TickHaiJun/CodexGuide" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+      <div class="hero">
+        <span class="eyebrow">ChatGPT Codex Playbook</span>
+        <h1>覆盖从常用命令到工程级落地的 Codex 实战经验</h1>
+        <p>内容：Prompt、检索、编辑、调试、Review、测试、协作交付，同时新增四大核心命令体系（/model、/fast、/permissions、/sandbox-add-read-dir、/skills、/review、/experimental、/rename）。</p>
+        <div class="hero-cta">
+          <a class="btn btn-main" href="#core">立即看核心命令</a>
+          <a class="btn btn-ghost" href="#workflow">看完整工作流</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>8+</b><span>核心命令覆盖</span></div>
+          <div class="stat"><b>40+</b><span>实战指令卡片</span></div>
+          <div class="stat"><b>Tag筛选</b><span>多色标签检索</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="control">
+      <input id="search" class="search" type="search" placeholder="搜索：/model /fast /permissions /skills /review /rename /apply_patch /回归测试 ..." />
+      <div class="tags" id="tags"></div>
+      <p class="note">提示：不同 Codex CLI 版本命令参数可能有差异，下方给的是实战常用模板与流程。</p>
+    </section>
+
+    <section class="section" id="core">
+      <div class="section-head"><h2>01. 模型与性能控制</h2><small>核心：/model 与 /fast</small></div>
+      <div class="grid">
+        <article class="card" data-tags="核心命令,/model,模型控制,入门">
+          <h3>/model：查看并切换当前模型</h3>
+          <p class="desc">先确认当前模型，再按任务复杂度切换，避免“拿重武器做小活”或“轻模型硬扛高风险改动”。</p>
+          <div class="meta"><span class="chip">核心命令</span><span class="chip">/model</span><span class="chip">入门</span></div>
+          <pre class="cmd">/model
+/model gpt-5.4
+/model gpt-5.4-mini
+/model gpt-5.2
+
+切换后立刻要求：
+复述目标 + 改动边界 + 验收标准</pre>
+          <p class="pro"><strong>高阶：</strong>把“模型切换确认语”做成固定动作，减少跑偏。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/model,模型控制,高阶">
+          <h3>/model 任务映射矩阵</h3>
+          <p class="desc">不同任务用不同模型，显著提高吞吐与稳定性。</p>
+          <div class="meta"><span class="chip">/model</span><span class="chip">模型控制</span><span class="chip">高阶</span></div>
+          <pre class="cmd">推荐映射：
+1) 批量检索/摘要 -> gpt-5.4-mini
+2) 核心逻辑改造 -> gpt-5.4
+3) 回归清单整理 -> gpt-5.2 / mini
+4) 高风险审查 -> gpt-5.4</pre>
+          <p class="pro"><strong>高阶：</strong>把模型映射写进团队 SOP，新人上手更快。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/model,组合技,效率">
+          <h3>/model 分阶段切换脚本</h3>
+          <p class="desc">将完整任务拆成“探索-实施-收尾”三段，每段用最合适模型。</p>
+          <div class="meta"><span class="chip">/model</span><span class="chip">组合技</span><span class="chip">效率</span></div>
+          <pre class="cmd">阶段1 探索：
+/model gpt-5.4-mini
+输出：定位结果 + 3步计划
+
+阶段2 实施：
+/model gpt-5.4
+输出：补丁 + 风险说明
+
+阶段3 收尾：
+/model gpt-5.4-mini
+输出：变更摘要 + 回归命令</pre>
+          <p class="pro"><strong>高阶：</strong>每阶段结束都要求“是否进入下一阶段”的确认句。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/fast,性能控制,效率">
+          <h3>/fast：探索、检索、草拟阶段提速</h3>
+          <p class="desc">适合信息收集、目录扫描、改动草案，不建议用于最终高风险落地。</p>
+          <div class="meta"><span class="chip">核心命令</span><span class="chip">/fast</span><span class="chip">效率</span></div>
+          <pre class="cmd">/fast on
+请快速给：
+1) 命中路径
+2) 可疑代码点
+3) 最小改动方案
+
+/fast off
+进入深度实现与验证</pre>
+          <p class="pro"><strong>高阶：</strong>规定“提交补丁前必须 /fast off”，稳定度会明显提升。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/fast,性能控制,高阶">
+          <h3>/fast 的时机控制（开关纪律）</h3>
+          <p class="desc">性能模式不是一直开，关键是切换节点要固定。</p>
+          <div class="meta"><span class="chip">/fast</span><span class="chip">性能控制</span><span class="chip">高阶</span></div>
+          <pre class="cmd">建议节点：
+开 fast: 读代码、列方案、找文件
+关 fast: 写补丁、改架构、做风险评估
+
+复核口令：
+“现在是否处于可提交状态？”</pre>
+          <p class="pro"><strong>高阶：</strong>把开关时机写入 PR 模板，团队一致性更高。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/model,/fast,组合技">
+          <h3>/model + /fast 全链路组合</h3>
+          <p class="desc">速度控制与质量控制分离管理，通常是最稳的工程实践。</p>
+          <div class="meta"><span class="chip">/model</span><span class="chip">/fast</span><span class="chip">组合技</span></div>
+          <pre class="cmd">/model gpt-5.4-mini
+/fast on
+=> 扫描 + 归纳 + 计划
+
+/model gpt-5.4
+/fast off
+=> 编码 + 测试 + review
+
+/model gpt-5.4-mini
+=> 文档与交付总结</pre>
+          <p class="pro"><strong>高阶：</strong>出现误改时先回到 mini+fast 定位，再切 5.4 修复。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>02. 权限与执行控制</h2><small>核心：/permissions 与 /sandbox-add-read-dir</small></div>
+      <div class="grid">
+        <article class="card" data-tags="核心命令,/permissions,权限控制,安全">
+          <h3>/permissions：先看边界再执行</h3>
+          <p class="desc">任务开始先确认权限模型，避免跑到中途因审批中断。</p>
+          <div class="meta"><span class="chip">/permissions</span><span class="chip">权限控制</span><span class="chip">安全</span></div>
+          <pre class="cmd">/permissions
+
+执行前检查：
+1) 当前可读写范围
+2) 哪些命令要审批
+3) 是否允许网络访问</pre>
+          <p class="pro"><strong>高阶：</strong>每次新会话第一条先查 permissions，形成肌肉记忆。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/permissions,流程,高阶">
+          <h3>/permissions 分层白名单策略</h3>
+          <p class="desc">按风险把命令分层，可以又快又可控。</p>
+          <div class="meta"><span class="chip">/permissions</span><span class="chip">流程</span><span class="chip">高阶</span></div>
+          <pre class="cmd">A 自动允许: lint/test/build/只读检索
+B 需确认: 依赖安装、网络拉取
+C 禁止默认: reset/删除/危险脚本
+
+先描述目的，再申请执行。</pre>
+          <p class="pro"><strong>高阶：</strong>让 Codex 输出“命令目的+影响范围+回滚点”。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/permissions,权限控制,效率">
+          <h3>/permissions 与审批请求模板</h3>
+          <p class="desc">把审批话术标准化，减少来回沟通时间。</p>
+          <div class="meta"><span class="chip">/permissions</span><span class="chip">权限控制</span><span class="chip">效率</span></div>
+          <pre class="cmd">审批模板：
+目标：运行集成测试验证支付回归
+命令：npm run test:integration
+影响：仅写入测试临时目录
+期望：输出失败用例定位行号</pre>
+          <p class="pro"><strong>高阶：</strong>审批信息越结构化，越容易长期复用。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/sandbox-add-read-dir,沙箱,入门">
+          <h3>/sandbox-add-read-dir：补全只读上下文</h3>
+          <p class="desc">当任务依赖共享文档、接口 schema、外部规范时，用只读目录扩上下文。</p>
+          <div class="meta"><span class="chip">/sandbox-add-read-dir</span><span class="chip">沙箱</span><span class="chip">入门</span></div>
+          <pre class="cmd">/sandbox-add-read-dir E:\shared\docs
+/sandbox-add-read-dir E:\shared\schema
+
+然后执行：
+请先总结新增上下文与当前代码冲突点。</pre>
+          <p class="pro"><strong>高阶：</strong>先读后改，先对齐规范再动代码。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/sandbox-add-read-dir,沙箱,高阶">
+          <h3>/sandbox-add-read-dir 最小暴露原则</h3>
+          <p class="desc">只开放必要目录，兼顾准确性与安全性。</p>
+          <div class="meta"><span class="chip">/sandbox-add-read-dir</span><span class="chip">沙箱</span><span class="chip">高阶</span></div>
+          <pre class="cmd">优先添加：
+1) schema/contract
+2) API 文档
+3) 只读配置模板
+
+避免整盘开放，避免历史无关目录。</pre>
+          <p class="pro"><strong>高阶：</strong>按任务动态增删只读目录，控制上下文噪音。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/permissions,/sandbox-add-read-dir,组合技">
+          <h3>权限+沙箱组合闭环</h3>
+          <p class="desc">先读清规范，再拿到执行许可，最后落地并验证。</p>
+          <div class="meta"><span class="chip">/permissions</span><span class="chip">/sandbox-add-read-dir</span><span class="chip">组合技</span></div>
+          <pre class="cmd">步骤：
+1) /permissions 确认边界
+2) /sandbox-add-read-dir 添加规范目录
+3) 让 Codex 输出“改动计划+风险”
+4) 再执行写入与测试命令</pre>
+          <p class="pro"><strong>高阶：</strong>把这四步做成固定 checklist，交接也能稳定复现。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>03. 工程能力增强（最关键）</h2><small>核心：/skills、/review、/experimental</small></div>
+      <div class="grid">
+        <article class="card" data-tags="核心命令,/skills,工程增强,关键">
+          <h3>/skills：查看并加载工程技能</h3>
+          <p class="desc">高频流程能力化，减少重复 prompt，提高团队一致性。</p>
+          <div class="meta"><span class="chip">/skills</span><span class="chip">工程增强</span><span class="chip">关键</span></div>
+          <pre class="cmd">/skills
+/skills list
+/skills use openai-docs
+/skills use skill-creator
+/skills use skill-installer</pre>
+          <p class="pro"><strong>高阶：</strong>每个技能配“输入模板+验收命令+失败回退”。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/skills,工程增强,流程">
+          <h3>/skills 任务触发模板</h3>
+          <p class="desc">让技能与任务类型绑定，减少每次手动选择成本。</p>
+          <div class="meta"><span class="chip">/skills</span><span class="chip">工程增强</span><span class="chip">流程</span></div>
+          <pre class="cmd">示例映射：
+文档查证 -> openai-docs
+技能开发 -> skill-creator
+技能安装 -> skill-installer
+
+先选技能，再执行主任务。</pre>
+          <p class="pro"><strong>高阶：</strong>维护“任务类型->技能映射表”，新人直接套用。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/skills,关键,高阶">
+          <h3>/skills 与项目规范融合</h3>
+          <p class="desc">把代码风格、测试策略、输出格式固化到技能流程中。</p>
+          <div class="meta"><span class="chip">/skills</span><span class="chip">关键</span><span class="chip">高阶</span></div>
+          <pre class="cmd">技能执行前要求：
+1) 复述任务边界
+2) 只改白名单文件
+3) 输出验证命令
+4) 输出回滚说明</pre>
+          <p class="pro"><strong>高阶：</strong>技能不是“快捷键”，而是“质量门禁器”。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/review,工程增强,质量">
+          <h3>/review：风险优先审查（默认姿势）</h3>
+          <p class="desc">审查重点是行为回归、异常分支、并发与安全，不是只看格式。</p>
+          <div class="meta"><span class="chip">/review</span><span class="chip">质量</span><span class="chip">工程增强</span></div>
+          <pre class="cmd">/review
+/review src/auth.ts
+
+输出要求：
+High / Medium / Low
+问题 + 影响 + 文件:行号 + 修复建议</pre>
+          <p class="pro"><strong>高阶：</strong>要求附“最小触发输入”和“复测命令”。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/review,工程增强,高阶">
+          <h3>/review 定向审查脚本</h3>
+          <p class="desc">按目标维度做定向审查，速度更快，结论更聚焦。</p>
+          <div class="meta"><span class="chip">/review</span><span class="chip">工程增强</span><span class="chip">高阶</span></div>
+          <pre class="cmd">请只审查以下维度：
+1) 权限校验缺失
+2) 空值与边界条件
+3) 重试/超时/并发冲突
+4) 单元测试覆盖缺口</pre>
+          <p class="pro"><strong>高阶：</strong>“先定向、后全量”通常比一次全扫更高效。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/review,测试,高阶">
+          <h3>/review 后自动补测闭环</h3>
+          <p class="desc">把审查结果直接转成补测任务，避免审完不改、改完不测。</p>
+          <div class="meta"><span class="chip">/review</span><span class="chip">测试</span><span class="chip">高阶</span></div>
+          <pre class="cmd">请基于 review 结果输出：
+1) 必补测试列表
+2) 每条测试要覆盖的分支
+3) 推荐执行命令
+4) 预期失败->通过路径</pre>
+          <p class="pro"><strong>高阶：</strong>review 与 test 合并成一条流水线，交付质量最稳。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/experimental,工程增强,探索">
+          <h3>/experimental：试验能力开关</h3>
+          <p class="desc">先在低风险任务验证实验能力，确认收益后再扩大范围。</p>
+          <div class="meta"><span class="chip">/experimental</span><span class="chip">探索</span><span class="chip">工程增强</span></div>
+          <pre class="cmd">/experimental
+/experimental on
+/experimental off
+
+建议：
+小任务试验 -> 记录收益 -> 决定是否纳入常规流程</pre>
+          <p class="pro"><strong>高阶：</strong>所有实验变更必须可回滚、可对比、可复测。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/experimental,流程,高阶">
+          <h3>/experimental 安全落地策略</h3>
+          <p class="desc">实验能力不要直接进主线，先分支对照评估。</p>
+          <div class="meta"><span class="chip">/experimental</span><span class="chip">流程</span><span class="chip">高阶</span></div>
+          <pre class="cmd">推荐流程：
+1) feature 分支开启 experimental
+2) 同任务做基线对照
+3) 记录耗时/改动质量/回归率
+4) 达标后再纳入团队 SOP</pre>
+          <p class="pro"><strong>高阶：</strong>用数据决定要不要长期启用实验能力。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>04. 会话与上下文管理</h2><small>核心：/rename</small></div>
+      <div class="grid">
+        <article class="card" data-tags="核心命令,/rename,会话管理,入门">
+          <h3>/rename：会话命名标准化</h3>
+          <p class="desc">会话越长越要命名清晰，方便回溯历史决策与补丁来源。</p>
+          <div class="meta"><span class="chip">/rename</span><span class="chip">会话管理</span><span class="chip">入门</span></div>
+          <pre class="cmd">/rename auth-timeout-hotfix
+/rename payment-retry-refactor
+/rename review-session-high-risk</pre>
+          <p class="pro"><strong>高阶：</strong>命名格式统一为“模块-问题-动作-日期”。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/rename,会话管理,高阶">
+          <h3>/rename 里程碑重命名</h3>
+          <p class="desc">任务阶段变化时及时改名，避免“名字和内容不一致”。</p>
+          <div class="meta"><span class="chip">/rename</span><span class="chip">会话管理</span><span class="chip">高阶</span></div>
+          <pre class="cmd">初始：/rename order-bug-scan
+定位后：/rename order-bug-fix
+提测前：/rename order-bug-regression
+交付后：/rename order-bug-closed</pre>
+          <p class="pro"><strong>高阶：</strong>按阶段重命名可直接构成审计轨迹。</p>
+        </article>
+        <article class="card" data-tags="上下文,会话管理,高阶,流程">
+          <h3>上下文压缩模板（必备）</h3>
+          <p class="desc">会话变长时主动压缩，减少信息漂移和重复解释成本。</p>
+          <div class="meta"><span class="chip">上下文</span><span class="chip">高阶</span><span class="chip">流程</span></div>
+          <pre class="cmd">请总结：
+1) 当前目标
+2) 已完成改动
+3) 未解决问题
+4) 风险与验证计划
+5) 下一步最小动作</pre>
+          <p class="pro"><strong>高阶：</strong>每个里程碑压缩一次，复杂任务成功率更高。</p>
+        </article>
+        <article class="card" data-tags="上下文,会话管理,效率,高阶">
+          <h3>交接上下文模板（多人协作）</h3>
+          <p class="desc">换人或跨时段协作时，用固定模板确保信息不丢。</p>
+          <div class="meta"><span class="chip">上下文</span><span class="chip">效率</span><span class="chip">高阶</span></div>
+          <pre class="cmd">请生成交接包：
+1) 改动文件清单
+2) 关键决策与原因
+3) 待办与阻塞
+4) 风险优先级
+5) 执行命令</pre>
+          <p class="pro"><strong>高阶：</strong>交接包可以直接贴到 PR/任务系统，减少二次整理。</p>
+        </article>
+        <article class="card" data-tags="核心命令,/rename,上下文,流程">
+          <h3>/rename + 历史检索联动</h3>
+          <p class="desc">规范命名后，历史问题与方案可以快速复用。</p>
+          <div class="meta"><span class="chip">/rename</span><span class="chip">上下文</span><span class="chip">流程</span></div>
+          <pre class="cmd">命名建议：
+service-error-type-action
+示例：
+auth-token-expire-hotfix
+payment-duplicate-order-guard</pre>
+          <p class="pro"><strong>高阶：</strong>让旧会话可检索，等于给团队增加“经验数据库”。</p>
+        </article>
+        <article class="card" data-tags="上下文,会话管理,关键,高阶">
+          <h3>断点续做恢复提示词</h3>
+          <p class="desc">中断后快速恢复工作状态，避免从头解释。</p>
+          <div class="meta"><span class="chip">上下文</span><span class="chip">关键</span><span class="chip">高阶</span></div>
+          <pre class="cmd">基于现有改动请恢复状态：
+1) 当前进度百分比
+2) 剩余最关键任务
+3) 立即可执行命令
+4) 风险最高的未完成点</pre>
+          <p class="pro"><strong>高阶：</strong>这条模板配合 /rename，长任务也能秒恢复。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="section-head"><h2>05. Prompt 与任务定义</h2><small>保留你前面要的实战内容</small></div>
+      <div class="grid">
+        <article class="card" data-tags="Prompt,入门,效率">
+          <h3>目标 + 边界 + 输出格式三件套</h3>
+          <p class="desc">开局说清楚任务边界和产出格式，减少偏题和返工。</p>
+          <div class="meta"><span class="chip">Prompt</span><span class="chip">入门</span><span class="chip">效率</span></div>
+          <pre class="cmd">请在 `src/auth.ts` 修复 token 刷新 bug。
+限制：不改其他文件，不改接口定义。
+输出：改动说明 + 文件路径 + 验证命令。</pre>
+          <p class="pro"><strong>高阶：</strong>先让 Codex 给 3 步计划，你确认后再执行。</p>
+        </article>
+        <article class="card" data-tags="Prompt,规范,团队">
+          <h3>显式约束团队规范</h3>
+          <p class="desc">告诉 Codex 不能做什么，往往比告诉它做什么更关键。</p>
+          <div class="meta"><span class="chip">Prompt</span><span class="chip">规范</span><span class="chip">团队</span></div>
+          <pre class="cmd">按现有代码风格修改：
+1) 不新增依赖
+2) 不改 public API
+3) 不改无关文件</pre>
+          <p class="pro"><strong>高阶：</strong>把禁止项放在 prompt 前半段，约束效果更强。</p>
+        </article>
+        <article class="card" data-tags="需求澄清,效率,高阶">
+          <h3>复杂需求先复述再执行</h3>
+          <p class="desc">先统一理解，再写代码；适合跨模块、跨团队任务。</p>
+          <div class="meta"><span class="chip">需求澄清</span><span class="chip">效率</span><span class="chip">高阶</span></div>
+          <pre class="cmd">先复述你理解的需求与风险点，
+我确认后再开始改代码。</pre>
+          <p class="pro"><strong>高阶：</strong>让它补“反例输入”，提前暴露边界漏洞。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>06. 检索定位与上下文构建</h2><small>先定位，再改动</small></div>
+      <div class="grid">
+        <article class="card" data-tags="检索,指令,效率">
+          <h3>入口检索：路由 -> 服务 -> 数据层</h3>
+          <p class="desc">先把调用链跑通，避免在局部代码里打转。</p>
+          <div class="meta"><span class="chip">检索</span><span class="chip">指令</span><span class="chip">效率</span></div>
+          <pre class="cmd">rg -n "login|auth|router|middleware" -S .
+rg --files | rg "auth|user|session|token"</pre>
+          <p class="pro"><strong>高阶：</strong>业务词+技术词组合搜，命中率更高。</p>
+        </article>
+        <article class="card" data-tags="诊断,检索,高阶">
+          <h3>错误文案反查根因</h3>
+          <p class="desc">从报错关键词、错误码和日志字段反查抛错位置。</p>
+          <div class="meta"><span class="chip">诊断</span><span class="chip">检索</span><span class="chip">高阶</span></div>
+          <pre class="cmd">rg -n "timeout|invalid token|permission denied" -S src
+rg -n "throw|logger.error|retry|catch" -S src</pre>
+          <p class="pro"><strong>高阶：</strong>三类关键词联搜：异常文案 + 错误码 + trace 字段。</p>
+        </article>
+        <article class="card" data-tags="阅读,架构,效率">
+          <h3>先出调用链摘要，再看细节</h3>
+          <p class="desc">让 Codex 先画模块关系，再逐步深入局部实现。</p>
+          <div class="meta"><span class="chip">阅读</span><span class="chip">架构</span><span class="chip">效率</span></div>
+          <pre class="cmd">请梳理 `src/payment` 调用链：
+入口 -> service -> repository -> external API
+并标记副作用函数。</pre>
+          <p class="pro"><strong>高阶：</strong>同步标出高风险节点：写库、重试、并发。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>07. 修改、重构与测试闭环</h2><small>小步快改，可验证可回滚</small></div>
+      <div class="grid">
+        <article class="card" data-tags="编辑,质量,指令">
+          <h3>单目的修改策略</h3>
+          <p class="desc">一次只改一个问题，减少混入无关改动。</p>
+          <div class="meta"><span class="chip">编辑</span><span class="chip">质量</span><span class="chip">指令</span></div>
+          <pre class="cmd">请只修复空指针问题。
+不要做命名重构，不要调整目录结构。</pre>
+          <p class="pro"><strong>高阶：</strong>使用“允许改动文件白名单”限制改动半径。</p>
+        </article>
+        <article class="card" data-tags="apply_patch,编辑,高阶">
+          <h3>apply_patch 精准补丁</h3>
+          <p class="desc">定位准确时优先行级补丁，风险最小。</p>
+          <div class="meta"><span class="chip">apply_patch</span><span class="chip">编辑</span><span class="chip">高阶</span></div>
+          <pre class="cmd">apply_patch
+*** Begin Patch
+*** Update File: src/cache.ts
+@@
+- if (!ttl) ttl = 0;
++ if (ttl == null) ttl = 0;
+*** End Patch</pre>
+          <p class="pro"><strong>高阶：</strong>补丁后让 Codex 解释行为差异，防止修表不修里。</p>
+        </article>
+        <article class="card" data-tags="重构,测试,高阶">
+          <h3>先补保护测试再重构</h3>
+          <p class="desc">重构前锁住行为，避免无感回归。</p>
+          <div class="meta"><span class="chip">重构</span><span class="chip">测试</span><span class="chip">高阶</span></div>
+          <pre class="cmd">先补测试：
+1) 正常路径
+2) 空输入
+3) 超时重试
+通过后再重构 `src/order.ts`。</pre>
+          <p class="pro"><strong>高阶：</strong>先抽纯函数，再抽副作用函数，失败率最低。</p>
+        </article>
+        <article class="card" data-tags="调试,测试,效率">
+          <h3>最小复现优先</h3>
+          <p class="desc">先让错误稳定复现，再改代码，避免“看起来修好了”。</p>
+          <div class="meta"><span class="chip">调试</span><span class="chip">测试</span><span class="chip">效率</span></div>
+          <pre class="cmd">先给最小复现：
+输入、环境、预期、实际。
+复现稳定后再提交修复。</pre>
+          <p class="pro"><strong>高阶：</strong>复现脚本沉淀到回归目录，后续直接复用。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="advanced">
+      <div class="section-head"><h2>08. Review、协作与高阶玩法</h2><small>上线前的质量门禁</small></div>
+      <div class="grid">
+        <article class="card" data-tags="Review,质量,团队">
+          <h3>分级审查：High/Medium/Low</h3>
+          <p class="desc">输出按严重级别排序，带文件行号，推进速度更快。</p>
+          <div class="meta"><span class="chip">Review</span><span class="chip">质量</span><span class="chip">团队</span></div>
+          <pre class="cmd">请按 High/Medium/Low 输出问题：
+问题 + 影响 + 文件:行号 + 修复建议。</pre>
+          <p class="pro"><strong>高阶：</strong>要求附最小触发输入，验证效率会更高。</p>
+        </article>
+        <article class="card" data-tags="安全,Review,高阶">
+          <h3>安全导向审查</h3>
+          <p class="desc">聚焦注入、越权、敏感日志、token 生命周期问题。</p>
+          <div class="meta"><span class="chip">安全</span><span class="chip">Review</span><span class="chip">高阶</span></div>
+          <pre class="cmd">请审查：
+SQL/命令注入、权限校验、
+敏感信息输出、鉴权绕过风险。</pre>
+          <p class="pro"><strong>高阶：</strong>让 Codex 输出攻击路径样例，手工复验更可靠。</p>
+        </article>
+        <article class="card" data-tags="协作,流程,高阶">
+          <h3>并行拆分文件所有权</h3>
+          <p class="desc">多任务并行时先切文件边界，减少冲突。</p>
+          <div class="meta"><span class="chip">协作</span><span class="chip">流程</span><span class="chip">高阶</span></div>
+          <pre class="cmd">A: src/auth/*
+B: src/payment/*
+C: tests/integration/*
+先冻结接口契约后并行开发。</pre>
+          <p class="pro"><strong>高阶：</strong>先定义输入/输出/错误码，联调成本最低。</p>
+        </article>
+        <article class="card" data-tags="交付,复盘,文档">
+          <h3>交付闭环模板</h3>
+          <p class="desc">每次交付都包含改动、验证、风险和回滚方案。</p>
+          <div class="meta"><span class="chip">交付</span><span class="chip">复盘</span><span class="chip">文档</span></div>
+          <pre class="cmd">交付输出:
+1) 修改文件列表
+2) 验证命令与结果
+3) 已知风险
+4) 回滚策略与复盘路径</pre>
+          <p class="pro"><strong>高阶：</strong>高频问题沉淀为固定 Prompt 模板，效率持续增长。</p>
+        </article>
+      </div>
+    </section>
+
+    <p id="empty" class="empty">没有匹配结果，换个关键词或 Tag 试试。</p>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <h3>Codex Guide Studio</h3>
+        <p>面向实战交付的 Codex 指令体系页，覆盖模型调度、权限治理、工程增强与上下文管理，支持团队级复用。</p>
+        <div class="social-grid">
+          <a class="social-link" href="https://github.com/TickHaiJun/CodexGuide" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58l-.01-2.02c-3.34.73-4.05-1.61-4.05-1.61a3.2 3.2 0 0 0-1.34-1.77c-1.1-.76.08-.74.08-.74a2.53 2.53 0 0 1 1.85 1.25 2.57 2.57 0 0 0 3.52 1 2.58 2.58 0 0 1 .76-1.62c-2.67-.3-5.47-1.34-5.47-5.94a4.65 4.65 0 0 1 1.24-3.23 4.33 4.33 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.43 11.43 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.33 4.33 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.23c0 4.61-2.8 5.64-5.48 5.94a2.89 2.89 0 0 1 .82 2.24l-.01 3.32c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/></svg>
+          </a>
+          <a class="social-link" href="https://img2024.cnblogs.com/blog/1654515/202602/1654515-20260224140842561-1851540179.jpg" target="_blank" rel="noopener" aria-label="Contact QR">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm0-10v4h4V5H5Zm10 0v4h4V5h-4Zm2 8h2v2h-2v-2Zm-2 2h2v2h-2v-2Zm4 0h2v6h-6v-2h4v-4Zm-4 4h2v2h-2v-2Zm-2-4h2v2h-2v-2Z"/></svg>
+          </a>
+          <a class="social-link" href="#core" aria-label="Back to core">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.2 6.6 3.67L12 11.53 5.4 7.87 12 4.2Zm-7 5.4 6 3.33v6.87L5 16.47V9.6Zm14 6.87-6 3.33v-6.87l6-3.33v6.87Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-title">快速入口</div>
+        <ul>
+          <li><a class="inline-link" href="#core">核心命令体系</a></li>
+          <li><a class="inline-link" href="#workflow">Prompt 与执行流程</a></li>
+          <li><a class="inline-link" href="#advanced">Review 与高阶玩法</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="foot-title">页面特性</div>
+        <ul>
+          <li>• 四大核心命令类别全面展开</li>
+          <li>• 每条核心指令含常用与进阶操作</li>
+          <li>• 支持关键词搜索与多标签筛选</li>
+        </ul>
+      </div>
+      <p class="foot-note">Codex Guide · Built for Engineering Delivery | 建议按“探索 -> 实施 -> 审查 -> 交付”节奏使用本页模板。</p>
+    </footer>
+  </main>
+
+  <script>
+    const colors = {
+      "全部": "#67e8f9", "核心命令": "#22d3ee", "/model": "#38bdf8", "/fast": "#14b8a6",
+      "模型控制": "#0ea5e9", "性能控制": "#2dd4bf", "/permissions": "#f97316",
+      "权限控制": "#f59e0b", "/sandbox-add-read-dir": "#ef4444", "沙箱": "#fb7185",
+      "/skills": "#8b5cf6", "/review": "#eab308", "/experimental": "#ec4899",
+      "工程增强": "#a78bfa", "会话管理": "#34d399", "上下文": "#22c55e", "/rename": "#10b981",
+      "Prompt": "#60a5fa", "需求澄清": "#2dd4bf", "检索": "#3b82f6", "指令": "#0ea5e9",
+      "诊断": "#06b6d4", "阅读": "#14b8a6", "架构": "#818cf8", "编辑": "#38bdf8",
+      "质量": "#84cc16", "apply_patch": "#7dd3fc", "重构": "#6366f1", "调试": "#22d3ee",
+      "测试": "#22c55e", "Review": "#f59e0b", "安全": "#ef4444", "协作": "#a78bfa",
+      "流程": "#94a3b8", "交付": "#fb923c", "复盘": "#fb7185", "文档": "#fda4af",
+      "组合技": "#c084fc", "关键": "#f43f5e", "高阶": "#f43f5e", "效率": "#10b981", "团队": "#c084fc", "入门": "#67e8f9", "探索": "#93c5fd", "规范": "#94a3b8"
+    };
+
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const sections = Array.from(document.querySelectorAll(".section"));
+    const tagsBox = document.getElementById("tags");
+    const search = document.getElementById("search");
+    const empty = document.getElementById("empty");
+    let active = "全部";
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      const tag = chip.textContent.trim();
+      chip.style.setProperty("--tag", colors[tag] || "#64748b");
+    });
+
+    const allTags = Array.from(new Set(["全部", ...cards.flatMap((c) => c.dataset.tags.split(",").map((x) => x.trim()))]));
+    allTags.forEach((tag) => {
+      const btn = document.createElement("button");
+      btn.className = "tag-btn" + (tag === "全部" ? " active" : "");
+      btn.textContent = tag;
+      btn.style.setProperty("--tag", colors[tag] || "#64748b");
+      btn.addEventListener("click", () => {
+        active = tag;
+        document.querySelectorAll(".tag-btn").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        filterCards();
+      });
+      tagsBox.appendChild(btn);
+    });
+
+    function filterCards() {
+      const kw = search.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const tags = card.dataset.tags.split(",").map((x) => x.trim());
+        const okTag = active === "全部" || tags.includes(active);
+        const okKw = card.innerText.toLowerCase().includes(kw);
+        const show = okTag && okKw;
+        card.style.display = show ? "flex" : "none";
+        if (show) visible++;
+      });
+      sections.forEach((sec) => {
+        const hasVisible = Array.from(sec.querySelectorAll(".card")).some((c) => c.style.display !== "none");
+        sec.style.display = hasVisible ? "block" : "none";
+      });
+      empty.style.display = visible ? "none" : "block";
+    }
+
+    search.addEventListener("input", filterCards);
+    filterCards();
+  </script>
+</body>
+</html>
